@@ -1,0 +1,19 @@
+{"timestamp":"2026-12-21T04:14:21.627Z","event":"shift.started","id":"recovery-verified-02","mode":"fixture","duration":0}
+{"timestamp":"2026-12-21T04:14:21.656Z","event":"workflow.step.started","cycle":"0001","step":"start","omegaRun":"workflow_run_16995fee-37f2-444c-a096-118d7764aa2d"}
+{"timestamp":"2026-12-21T04:14:21.665Z","event":"workflow.step.finished","cycle":"0001","step":"start","omegaRun":"workflow_run_16995fee-37f2-444c-a096-118d7764aa2d"}
+{"timestamp":"2026-12-21T04:14:21.675Z","event":"workflow.step.started","cycle":"0001","step":"audit","omegaRun":"workflow_run_16995fee-37f2-444c-a096-118d7764aa2d"}
+{"timestamp":"2026-12-21T04:14:22.126Z","event":"audit.result","cycle":"0001","changes":["-   --format <type>   Write text or json (default: json).","+   --format <type>   Write text or json (default: text).","+   --pending        Show only unreleased notes."],"fingerprint":"d22c583c1ee79aabc14955b9166271741fa4db852bef9a22f17da1db0af98caa"}
+{"timestamp":"2026-12-21T04:14:22.129Z","event":"workflow.step.finished","cycle":"0001","step":"audit","omegaRun":"workflow_run_16995fee-37f2-444c-a096-118d7764aa2d"}
+{"timestamp":"2026-12-21T04:14:22.134Z","event":"workflow.step.started","cycle":"0001","step":"draft","omegaRun":"workflow_run_16995fee-37f2-444c-a096-118d7764aa2d"}
+{"timestamp":"2026-12-21T04:14:22.138Z","event":"demo.kill-window","cycle":"0001"}
+{"timestamp":"2026-12-21T04:14:37.077Z","event":"shift.resumed","id":"recovery-verified-02","mode":"fixture","duration":0}
+{"timestamp":"2026-12-21T04:14:37.088Z","event":"cycle.resumed","cycle":"0001","fromOmegaRun":"workflow_run_16995fee-37f2-444c-a096-118d7764aa2d","next":["draft"]}
+{"timestamp":"2026-12-21T04:14:37.102Z","event":"workflow.step.started","cycle":"0001","step":"draft","omegaRun":"workflow_run_158f3a21-bf02-4a72-b078-6ebd68f3220b"}
+{"timestamp":"2026-12-21T04:14:37.114Z","event":"draft.received","cycle":"0001","worker":"fixture","fingerprint":"d22c583c1ee79aabc14955b9166271741fa4db852bef9a22f17da1db0af98caa"}
+{"timestamp":"2026-12-21T04:14:37.117Z","event":"workflow.step.finished","cycle":"0001","step":"draft","omegaRun":"workflow_run_158f3a21-bf02-4a72-b078-6ebd68f3220b"}
+{"timestamp":"2026-12-21T04:14:37.124Z","event":"workflow.step.started","cycle":"0001","step":"verify","omegaRun":"workflow_run_158f3a21-bf02-4a72-b078-6ebd68f3220b"}
+{"timestamp":"2026-12-21T04:14:37.377Z","event":"workflow.step.finished","cycle":"0001","step":"verify","omegaRun":"workflow_run_158f3a21-bf02-4a72-b078-6ebd68f3220b"}
+{"timestamp":"2026-12-21T04:14:37.381Z","event":"workflow.step.started","cycle":"0001","step":"handover","omegaRun":"workflow_run_158f3a21-bf02-4a72-b078-6ebd68f3220b"}
+{"timestamp":"2026-12-21T04:14:37.384Z","event":"workflow.step.finished","cycle":"0001","step":"handover","omegaRun":"workflow_run_158f3a21-bf02-4a72-b078-6ebd68f3220b"}
+{"timestamp":"2026-12-21T04:14:37.396Z","event":"cycle.finished","cycle":"0001","status":"ready","detail":"Draft matches fresh CLI output","gate":"unconfigured"}
+{"timestamp":"2026-12-21T04:14:37.402Z","event":"shift.finished","id":"recovery-verified-02","checks":1,"elapsedSeconds":15.777}

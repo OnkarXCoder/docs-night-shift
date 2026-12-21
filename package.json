@@ -1,0 +1,19 @@
+{
+  "name": "docs-night-shift",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/cli.mjs",
+    "demo": "node --env-file-if-exists=.env scripts/crash-demo.mjs",
+    "test": "node --test",
+    "coverage": "node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "1.8.3",
+    "@future-agi/omega-memory": "1.8.3",
+    "@future-agi/omega-sdk": "1.8.3"
+  }
+}
