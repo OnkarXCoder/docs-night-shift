@@ -41,3 +41,9 @@ After each Omega checkpoint, the runner flushes a new JSON file and renames it o
 Built for [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift). OpenAI Codex implemented the workflow and Sonar Tirion runs its model workers. See [the recorded fixture recovery](runs/evidence/recovery/morning-report.md), [Omega's crash recovery cookbook](https://github.com/future-agi/omega/tree/main/examples/cookbook/39-crash-safe-workflow) and [CLI worker cookbook](https://github.com/future-agi/omega/tree/main/examples/cookbook/52-supervise-cli-subagents).
 
 [Watch the 75-second demo](runs/evidence/docs-night-shift-demo.mp4) for the recorded Tirion draft check, fixture crash recovery and morning handover.
+
+## Recorded overnight run
+
+On December 21, 2026, the live Omega shift ran for **6 hours, 21 minutes and 23 seconds** with one process start. It completed 45 checks and saved one verified Tirion draft. The [timestamped run log](runs/evidence/overnight/events.jsonl) and [morning handover](runs/evidence/overnight/morning-report.md) preserve the original results, including the rejected drafts and timeout.
+
+The shift began at commit `f6e7b10` before the SonarQube project was connected. During the shift, one check detected that the sample CLI help had changed while a draft was in progress and discarded that draft. The current `main` quality gate is available in the [SonarQube Cloud dashboard](https://sonarcloud.io/dashboard?id=OnkarXCoder_docs-night-shift&branch=main).
