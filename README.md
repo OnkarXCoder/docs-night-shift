@@ -39,3 +39,5 @@ Omega runs the audit, delegates documentation to a bounded Tirion worker and che
 After each Omega checkpoint, the runner flushes a new JSON file and renames it over the previous one. A run lock prevents two local processes from writing the same shift. Completed draft receipts and results stay on disk, and later scans skip previously verified input fingerprints. A crash during an active model call may require that call to run again. The sample CLI is executed locally, so point it at a checkout you trust.
 
 Built for [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift). OpenAI Codex implemented the workflow and Sonar Tirion runs its model workers. See [the recorded fixture recovery](runs/evidence/recovery/morning-report.md), [Omega's crash recovery cookbook](https://github.com/future-agi/omega/tree/main/examples/cookbook/39-crash-safe-workflow) and [CLI worker cookbook](https://github.com/future-agi/omega/tree/main/examples/cookbook/52-supervise-cli-subagents).
+
+[Watch the 75-second demo](runs/evidence/docs-night-shift-demo.mp4) for the recorded Tirion draft check, fixture crash recovery and morning handover.
