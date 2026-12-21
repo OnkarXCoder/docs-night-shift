@@ -10,10 +10,11 @@ const cli = fileURLToPath(new URL('../src/cli.mjs', import.meta.url));
 const { values } = parseArgs({ options: {
   id: { type: 'string', default: `crash-${Date.now()}` },
   mode: { type: 'string', default: 'fixture' },
-  'runs-dir': { type: 'string', default: fileURLToPath(new URL('../runs', import.meta.url)) },
+  'runs-dir': { type: 'string' },
 } });
 const folder = resolveShiftFolder(values['runs-dir'], values.id);
-const args = ['--id', values.id, '--mode', values.mode, '--runs-dir', values['runs-dir']];
+const args = ['--id', values.id, '--mode', values.mode];
+if (values['runs-dir'] !== undefined) args.push('--runs-dir', values['runs-dir']);
 const events = [];
 
 function launch(extra = [], killAtDraft = false) {

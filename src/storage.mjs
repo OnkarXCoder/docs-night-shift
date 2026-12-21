@@ -2,6 +2,9 @@ import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, realpat
 import { randomUUID } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
+
+const defaultRunsDirectory = fileURLToPath(new URL('../runs', import.meta.url));
 
 export function atomicWrite(file, data) {
   const pending = `${file}.${randomUUID()}.tmp`;
@@ -19,7 +22,11 @@ export function readJson(file) {
 
 export function resolveShiftFolder(directory, id) {
   if (!/^[a-z0-9][a-z0-9_-]{0,79}$/i.test(id)) throw new Error('Use letters, digits, dashes or underscores for the shift ID');
-  const root = realpathSync(directory);
+  const configured = resolve(process.env.NIGHT_SHIFT_RUNS_DIR || defaultRunsDirectory);
+  if (directory !== undefined && resolve(directory) !== configured) {
+    throw new Error('Set NIGHT_SHIFT_RUNS_DIR to authorize a custom runs directory');
+  }
+  const root = realpathSync(configured);
   if (!statSync(root).isDirectory()) throw new Error('The runs location must be an existing directory');
   const folder = resolve(root, id);
   if (dirname(folder) !== root) throw new Error('The shift must be inside the runs directory');

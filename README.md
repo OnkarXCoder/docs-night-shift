@@ -12,7 +12,7 @@ Install Node.js 22.18 or later and run `npm ci`. For the real workers, [install 
 npm start -- --id tonight --duration 21600 --interval 300
 ```
 
-With no duration the runner scans once. The example runs for six hours, checking every five minutes. Reuse the shift ID to resume after an interruption. If you pass `--runs-dir PATH`, point it at an existing directory you control. Set `--target PATH` to watch another local checkout you control. It must have a `cli.mjs` that prints help when passed `--help` and a `README.md` with one fenced `text` block between the `docs-night-shift:help:start` and `docs-night-shift:help:end` HTML comments shown in [Shiplog](sample/shiplog/README.md).
+With no duration the runner scans once. The example runs for six hours, checking every five minutes. Reuse the shift ID to resume after an interruption. Set `NIGHT_SHIFT_RUNS_DIR` in `.env` to use an existing directory you control. If you also pass `--runs-dir PATH`, it must match that configured directory. Set `--target PATH` to watch another local checkout you control. It must have a `cli.mjs` that prints help when passed `--help` and a `README.md` with one fenced `text` block between the `docs-night-shift:help:start` and `docs-night-shift:help:end` HTML comments shown in [Shiplog](sample/shiplog/README.md).
 
 Open `runs/tonight/morning-report.md` for the proposed README, outstanding issues, SonarQube status and recovery history. `events.jsonl` records each workflow step with timestamps. The runner writes a review artifact in the run directory and leaves your checkout available for you to review, commit and merge.
 

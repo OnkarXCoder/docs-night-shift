@@ -114,7 +114,7 @@ export async function main(args = process.argv.slice(2)) {
   }
   const id = values.id ?? new Date().toISOString().replaceAll(/[:.]/g, '-');
   if (process.env.TIRION_BIN?.includes(' ') && !isAbsolute(process.env.TIRION_BIN)) throw new Error('Use an absolute executable path for TIRION_BIN');
-  const folder = resolveShiftFolder(values['runs-dir'] ?? join(defaults, 'runs'), id);
+  const folder = resolveShiftFolder(values['runs-dir'], id);
   const lock = acquireRun(folder);
   const stop = new AbortController();
   const abort = () => stop.abort();
