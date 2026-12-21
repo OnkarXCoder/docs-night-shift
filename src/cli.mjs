@@ -3,7 +3,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { acquireRun, atomicWrite, readJson, runLog, writeJson } from './storage.mjs';
+import { acquireRun, atomicWrite, readJson, resolveShiftFolder, runLog, writeJson } from './storage.mjs';
 import { morningReport } from './report.mjs';
 import { runCycle } from './workflow.mjs';
 
@@ -103,8 +103,8 @@ async function shift(folder, values, id, signal) {
   render();
 }
 
-export async function main() {
-  const { values } = parseArgs({ options: {
+export async function main(args = process.argv.slice(2)) {
+  const { values } = parseArgs({ args, options: {
     help: { type: 'boolean' }, id: { type: 'string' }, target: { type: 'string' }, mode: { type: 'string' },
     duration: { type: 'string' }, interval: { type: 'string' }, 'runs-dir': { type: 'string' }, 'pause-draft': { type: 'boolean' },
   } });
@@ -113,9 +113,8 @@ export async function main() {
     return;
   }
   const id = values.id ?? new Date().toISOString().replaceAll(/[:.]/g, '-');
-  if (!/^[a-z0-9][a-z0-9_-]{0,79}$/i.test(id)) throw new Error('Use letters, digits, dashes or underscores for the shift ID');
   if (process.env.TIRION_BIN?.includes(' ') && !isAbsolute(process.env.TIRION_BIN)) throw new Error('Use an absolute executable path for TIRION_BIN');
-  const folder = join(resolve(values['runs-dir'] ?? join(defaults, 'runs')), id);
+  const folder = resolveShiftFolder(values['runs-dir'] ?? join(defaults, 'runs'), id);
   const lock = acquireRun(folder);
   const stop = new AbortController();
   const abort = () => stop.abort();
@@ -134,11 +133,22 @@ export async function main() {
   }
 }
 
-if (fileURLToPath(import.meta.url) === process.argv[1]) {
+async function launch(args) {
   try {
-    await main();
+    await main(args);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
+  }
+}
+
+if (fileURLToPath(import.meta.url) === process.argv[1]) {
+  if (process.send) {
+    process.once('message', async args => {
+      process.disconnect();
+      await launch(args);
+    });
+  } else {
+    await launch();
   }
 }

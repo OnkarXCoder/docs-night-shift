@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { audit, correctedReadme, readHelpBlock } from '../src/audit.mjs';
 import { readQualityGate } from '../src/gate.mjs';
+import { acquireRun, resolveShiftFolder } from '../src/storage.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const sample = join(root, 'sample', 'shiplog');
@@ -49,6 +50,33 @@ test('the demo skips the completed audit after a forced process stop', t => {
   const report = readFileSync(join(folder, 'recovery', 'morning-report.md'), 'utf8');
   assert.match(report, /Resumes 1/);
   assert.match(report, /SonarQube Cloud unconfigured/);
+});
+
+test('one shift holds its lock without blocking a different shift', t => {
+  const root = temporary(t);
+  const folder = resolveShiftFolder(root, 'first');
+  const first = acquireRun(folder);
+  try {
+    assert.throws(() => acquireRun(folder), /already running/);
+    const second = acquireRun(resolveShiftFolder(root, 'second'));
+    second.close();
+  } finally {
+    first.close();
+  }
+  const restarted = acquireRun(folder);
+  restarted.close();
+});
+
+test('Shiplog accepts notes in the working folder and rejects external paths', t => {
+  const folder = temporary(t);
+  const target = join(folder, 'shiplog');
+  cpSync(sample, target, { recursive: true });
+  assert.match(run('cli.mjs', ['--file', join(target, 'notes.json')], target), /\[pending\]/);
+  const outside = join(folder, 'outside.json');
+  writeFileSync(outside, '[]');
+  const attempt = spawnSync(process.execPath, ['cli.mjs', '--file', outside], { cwd: target, encoding: 'utf8' });
+  assert.equal(attempt.status, 1);
+  assert.match(attempt.stderr, /inside the working folder/);
 });
 
 test('a running shift polls, deduplicates drafted inputs and recovers a completed report', t => {
@@ -99,6 +127,7 @@ test('the cloud gate is unknown for a target with uncommitted docs and uses the 
   assert.equal(calls, 2);
   assert.equal((await readQualityGate(folder, env, async () => respond({ analyses: [] }))).status, 'pending');
   assert.equal((await readQualityGate(folder, env, async () => { throw new Error('Offline'); })).status, 'unknown');
+  assert.match((await readQualityGate(folder, { ...env, SONAR_GIT_BIN: 'git' }, request)).detail, /absolute path/);
   writeFileSync(join(folder, 'README.md'), 'Updated');
   assert.equal((await readQualityGate(folder, env, request)).status, 'unknown');
   assert.equal(calls, 2);

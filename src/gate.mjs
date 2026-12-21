@@ -1,15 +1,28 @@
 import { spawnSync } from 'node:child_process';
+import { statSync } from 'node:fs';
+import { isAbsolute, join } from 'node:path';
+
+function gitExecutable(env) {
+  const defaults = process.platform === 'win32'
+    ? [join(env.ProgramFiles ?? 'C:/Program Files', 'Git/cmd/git.exe')]
+    : ['/usr/bin/git', '/usr/local/bin/git', '/opt/homebrew/bin/git'];
+  const candidates = env.SONAR_GIT_BIN ? [env.SONAR_GIT_BIN] : defaults;
+  return candidates.find(file => isAbsolute(file) && statSync(file, { throwIfNoEntry: false })?.isFile());
+}
 
 export async function readQualityGate(target, env = process.env, request = fetch) {
   const project = env.SONAR_PROJECT_KEY;
   if (!project) return { status: 'unconfigured', detail: 'No SonarQube Cloud project configured' };
+  const git = gitExecutable(env);
+  if (!git) return { status: 'unknown', detail: 'Set SONAR_GIT_BIN to the absolute path of a trusted Git executable' };
 
-  const git = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: target, encoding: 'utf8', timeout: 5_000, windowsHide: true });
-  const revision = git.stdout?.trim();
-  if (git.status !== 0 || !/^[a-f0-9]{40,64}$/.test(revision ?? '')) {
+  const options = { cwd: target, encoding: 'utf8', timeout: 5_000, windowsHide: true };
+  const head = spawnSync(git, ['rev-parse', 'HEAD'], options);
+  const revision = head.stdout?.trim();
+  if (head.status !== 0 || !/^[a-f0-9]{40,64}$/.test(revision ?? '')) {
     return { status: 'unknown', detail: 'Target checkout has no Git revision' };
   }
-  const tree = spawnSync('git', ['status', '--porcelain', '--', 'README.md', 'cli.mjs'], { cwd: target, encoding: 'utf8', timeout: 5_000, windowsHide: true });
+  const tree = spawnSync(git, ['status', '--porcelain', '--', 'README.md', 'cli.mjs'], options);
   if (tree.status !== 0 || tree.stdout.trim()) return { status: 'unknown', detail: 'Target files differ from the committed revision' };
 
   const host = env.SONAR_REGION === 'us' ? 'https://sonarqube.us' : 'https://sonarcloud.io';

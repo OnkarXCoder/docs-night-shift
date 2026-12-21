@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { fork } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { resolveShiftFolder } from '../src/storage.mjs';
 
 const cli = fileURLToPath(new URL('../src/cli.mjs', import.meta.url));
 const { values } = parseArgs({ options: {
@@ -12,20 +12,24 @@ const { values } = parseArgs({ options: {
   mode: { type: 'string', default: 'fixture' },
   'runs-dir': { type: 'string', default: fileURLToPath(new URL('../runs', import.meta.url)) },
 } });
-if (!/^[a-z0-9][a-z0-9_-]{0,79}$/i.test(values.id)) throw new Error('Invalid shift ID');
-const folder = join(resolve(values['runs-dir']), values.id);
+const folder = resolveShiftFolder(values['runs-dir'], values.id);
 const args = ['--id', values.id, '--mode', values.mode, '--runs-dir', values['runs-dir']];
+const events = [];
 
 function launch(extra = [], killAtDraft = false) {
   return new Promise((resolveChild, reject) => {
-    const child = spawn(process.execPath, ['--env-file-if-exists=.env', cli, ...args, ...extra], {
-      stdio: ['ignore', 'pipe', 'inherit'], windowsHide: true,
+    const child = fork(cli, [], {
+      execArgv: ['--env-file-if-exists=.env'], stdio: ['ignore', 'pipe', 'inherit', 'ipc'], windowsHide: true,
     });
+    child.send([...args, ...extra]);
     let interrupted = false;
     const timeout = setTimeout(() => child.kill('SIGKILL'), 540_000);
     createInterface({ input: child.stdout }).on('line', line => {
       console.log(line);
-      if (killAtDraft && line.includes('"event":"demo.kill-window"')) {
+      if (!line.startsWith('{')) return;
+      const event = JSON.parse(line);
+      events.push(event);
+      if (killAtDraft && event.event === 'demo.kill-window') {
         interrupted = child.kill('SIGKILL');
         console.log(`Stopped worker PID ${child.pid} during draft`);
       }
@@ -41,7 +45,6 @@ function launch(extra = [], killAtDraft = false) {
 
 await launch(['--pause-draft'], true);
 await launch();
-const events = (await readFile(join(folder, 'events.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line));
 assert.equal(events.filter(event => event.event === 'audit.result').length, 1);
 assert.equal(events.filter(event => event.event === 'shift.resumed').length, 1);
 assert.equal(events.filter(event => event.event === 'cycle.resumed').length, 1);

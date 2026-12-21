@@ -9,7 +9,7 @@ Usage: node cli.mjs [options]
 Summarize release notes from a JSON file.
 
 Options:
-  --file <path>     Read release notes from this file (default: notes.json).
+  --file <path>     Read release notes inside the working folder (default: notes.json).
   --format <type>   Write text or json (default: json).
   --help           Show this help.
 ```

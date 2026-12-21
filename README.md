@@ -12,7 +12,7 @@ Install Node.js 22.18 or later and run `npm ci`. For the real workers, [install 
 npm start -- --id tonight --duration 21600 --interval 300
 ```
 
-With no duration the runner scans once. The example runs for six hours, checking every five minutes. Reuse the shift ID to resume after an interruption. Set `--target PATH` to watch another local checkout you control. It must have a `cli.mjs` that prints help when passed `--help` and a `README.md` with one fenced `text` block between the `docs-night-shift:help:start` and `docs-night-shift:help:end` HTML comments shown in [Shiplog](sample/shiplog/README.md).
+With no duration the runner scans once. The example runs for six hours, checking every five minutes. Reuse the shift ID to resume after an interruption. If you pass `--runs-dir PATH`, point it at an existing directory you control. Set `--target PATH` to watch another local checkout you control. It must have a `cli.mjs` that prints help when passed `--help` and a `README.md` with one fenced `text` block between the `docs-night-shift:help:start` and `docs-night-shift:help:end` HTML comments shown in [Shiplog](sample/shiplog/README.md).
 
 Open `runs/tonight/morning-report.md` for the proposed README, outstanding issues, SonarQube status and recovery history. `events.jsonl` records each workflow step with timestamps. The runner writes a review artifact in the run directory and leaves your checkout available for you to review, commit and merge.
 
@@ -28,9 +28,9 @@ The first demo uses an explicitly labelled deterministic worker so it runs witho
 
 ## SonarQube Cloud
 
-Import this public repo into [SonarQube Cloud](https://sonarcloud.io/), choose CI-based analysis, then set repository variables `SONAR_ORGANIZATION` and `SONAR_PROJECT_KEY` and the Actions secret `SONAR_TOKEN`. For US projects also set `SONAR_REGION=us`. Move [the workflow template](.github/quality.yml.example) to `.github/workflows/quality.yml` and commit it using a GitHub credential with workflow access. The workflow runs tests and imports LCOV coverage, and the scan waits for the configured quality gate. Keep the event gate intact and require the Sonar check in branch protection before merging.
+The [Docs Night Shift SonarQube Cloud project](https://sonarcloud.io/dashboard?id=OnkarXCoder_docs-night-shift&branch=main) analyzes `main` automatically. For your own copy, import your repo into [SonarQube Cloud](https://sonarcloud.io/). To include LCOV coverage from CI, switch to CI-based analysis, then set repository variables `SONAR_ORGANIZATION` and `SONAR_PROJECT_KEY` and the Actions secret `SONAR_TOKEN`. For US projects also set `SONAR_REGION=us`. Move [the workflow template](.github/quality.yml.example) to `.github/workflows/quality.yml` and commit it using a GitHub credential with workflow access. The workflow runs tests and waits for the configured quality gate.
 
-To include the gate in the morning report, set `SONAR_PROJECT_KEY` in `.env`, plus `SONAR_TOKEN` if access requires it and `SONAR_BRANCH` if the target is on a branch other than `main`. The runner looks up the committed target revision and reports the matching analysis status. Local draft verification and the cloud gate are distinct checks. An unavailable gate is shown in the report, and the workflow has no merge operation.
+To include the gate in the morning report, set `SONAR_PROJECT_KEY` in `.env`, plus `SONAR_TOKEN` if access requires it and `SONAR_BRANCH` if the target is on a branch other than `main`. Set `SONAR_GIT_BIN` to an absolute executable path if Git was installed outside the standard directories. The runner looks up the committed target revision and reports the matching analysis status. Local draft verification and the cloud gate are distinct checks. An unavailable gate is shown in the report, and the workflow has no merge operation.
 
 ## How recovery works
 

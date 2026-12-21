@@ -1,6 +1,6 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 export function atomicWrite(file, data) {
@@ -17,10 +17,25 @@ export function readJson(file) {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : undefined;
 }
 
+export function resolveShiftFolder(directory, id) {
+  if (!/^[a-z0-9][a-z0-9_-]{0,79}$/i.test(id)) throw new Error('Use letters, digits, dashes or underscores for the shift ID');
+  const root = realpathSync(directory);
+  if (!statSync(root).isDirectory()) throw new Error('The runs location must be an existing directory');
+  const folder = resolve(root, id);
+  if (dirname(folder) !== root) throw new Error('The shift must be inside the runs directory');
+  const existing = lstatSync(folder, { throwIfNoEntry: false });
+  if (existing && !existing.isDirectory()) throw new Error('The shift location must be a directory');
+  return folder;
+}
+
 export function acquireRun(folder) {
   mkdirSync(folder, { recursive: true });
-  const lock = new DatabaseSync(join(folder, 'process.sqlite'));
+  const file = join(folder, 'process.sqlite');
+  const existing = lstatSync(file, { throwIfNoEntry: false });
+  if (existing && !existing.isFile()) throw new Error('The shift lock must be a regular file');
+  const lock = new DatabaseSync(':memory:');
   try {
+    lock.prepare('ATTACH DATABASE ? AS shift_lock').run(file);
     lock.exec('BEGIN IMMEDIATE');
   } catch (error) {
     lock.close();
